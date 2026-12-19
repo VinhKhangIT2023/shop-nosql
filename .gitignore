@@ -1,0 +1,25 @@
+target/
+*.jar
+*.log
+hs_err_*.log
+replay_*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+shop-nosql-media/
+db-backups/mysql/*.sql
+.docx_qa/
+~$*
+*.tmp
+
+# Exclude all report, slide, handover & markdown document files from GitHub
+# (Only visual assets in docs/images/ and docs/screenshots/ are kept for README)
+*.docx
+*.pptx
+*.pdf
+docs/*.md
+TAI_KHOAN_VA_HUONG_DAN_CHAY.txt

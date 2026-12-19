@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><body>
+<article th:fragment="card(product)" class="product-card" th:attr="data-product-card=${product.product_id}">
+  <a class="product-image" th:href="@{/products/{id}(id=${product.product_id})}" th:attr="aria-label=|Xem chi tiết ${product.title}|">
+    <span>Chưa có ảnh sản phẩm</span>
+    <img th:if="${product.image_url != null}" th:src="${product.image_url}" th:alt="${product.title}" loading="lazy" referrerpolicy="no-referrer">
+  </a>
+  <div class="product-copy">
+    <p class="product-category" th:text="${product.category_path}" th:title="${product.category_path}"></p>
+    <h2><a th:href="@{/products/{id}(id=${product.product_id})}" th:text="${product.title}" th:title="${product.title}"></a></h2>
+    <div class="product-price-row">
+      <p class="product-price" data-catalog-price th:attr="data-price=${product.effective_price_vnd}" th:text="${product.effective_price_vnd != null ? product.effective_price_vnd + ' VND' : 'Chưa có giá hợp lệ'}"></p>
+      <span class="stock-pill stock-ok" th:if="${product.availability == 'AVAILABLE'}">Sẵn hàng</span>
+      <span class="stock-pill stock-out" th:if="${product.availability == 'OUT_OF_STOCK'}">Hết hàng</span>
+    </div>
+    <p class="catalog-warning" data-catalog-warning th:text="${product.warning}" role="status"></p>
+    <p class="availability-note" data-catalog-stock th:text="${product.availability == 'OUT_OF_STOCK' ? 'Hết hàng' : product.availability == 'UNAVAILABLE' ? 'Chưa thể mua sản phẩm này.' : ''}"></p>
+    <div class="product-actions">
+      <a class="button button-secondary" th:href="@{/products/{id}(id=${product.product_id})}">Chi tiết</a>
+      <button type="button" class="button-primary" th:if="${ui == null or !ui.admin}" th:attr="data-cart-product=${product.product_id},data-catalog-availability=${product.availability},title=${product.warning}" th:disabled="${product.availability != 'AVAILABLE'}" th:text="${product.availability == 'AVAILABLE' ? 'Thêm 1 vào giỏ' : 'Tạm chưa thể thêm vào giỏ'}"></button>
+      <a class="button button-info" th:if="${ui != null and ui.admin}" th:href="@{/admin/products(keyword=${product.product_id})}">Quản lý</a>
+    </div>
+  </div>
+</article>
+</body></html>

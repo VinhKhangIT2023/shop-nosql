@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Đơn của tôi</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/purchase.js}" defer></script><script th:src="@{/js/customer-orders.js}" defer></script><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}"><script th:src="@{/js/account.js}" defer></script></head><body class="member-page purchase-page"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell member-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('member')}"></aside>
+  <main id="orders-app" tabindex="-1" data-mode="list">
+    <span id="main-content" tabindex="-1"></span>
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">TÀI KHOẢN CỦA TÔI</p>
+        <h1>Đơn hàng của tôi</h1>
+        <p class="section-caption">Theo dõi trạng thái thanh toán, hạn giữ hàng và chi tiết từng đơn hàng.</p>
+      </div>
+      <button id="orders-reload" type="button" class="button-secondary">Tải lại trạng thái</button>
+    </div>
+    <p id="orders-status" class="status-strip-single" data-purchase-status role="status" aria-live="polite">Đang tải đơn…</p>
+    <section id="orders-content" data-purchase-private aria-label="Đơn hàng của tài khoản"></section>
+    <nav class="pagination" aria-label="Trang đơn hàng">
+      <a id="orders-previous" class="button button-secondary pagination-nav" hidden>← Trang trước</a>
+      <span id="orders-total"></span>
+      <a id="orders-next" class="button button-secondary pagination-nav" hidden>Trang sau →</a>
+    </nav>
+    <noscript>Cần bật JavaScript để xem và xử lý đơn.</noscript>
+  </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

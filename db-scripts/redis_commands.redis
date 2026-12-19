@@ -1,0 +1,33 @@
+# Redis CLI commands (port 6379 in Docker)
+# Chay thu cong qua: docker exec -it shop-nosql-redis redis-cli
+
+# 1. Cache thong tin san pham & thoi gian het han (TTL 600 giay = 10 phut)
+SET cache:product:DEMO_001 '{"product_id":"DEMO_001","title":"Am sieu toc","effective_price_vnd":"450000"}' EX 600
+GET cache:product:DEMO_001
+TTL cache:product:DEMO_001
+
+# 2. Ma uu dai tam thoi co TTL (het han sau 30 phut)
+SET promo:flash:NOSQL2026 "Giam 10% cho don hang demo mon Du lieu NoSQL" EX 1800
+GET promo:flash:NOSQL2026
+TTL promo:flash:NOSQL2026
+
+# 3. Bang xep hang (Leaderboard) bang Sorted Set (ZSET)
+ZINCRBY leaderboard:products:views 1 "B07H8W6RH1"
+ZINCRBY leaderboard:products:sold 2 "B07H8W6RH1"
+ZINCRBY leaderboard:search:keywords 1 "coffee maker"
+ZREVRANGE leaderboard:products:views 0 9 WITHSCORES
+ZREVRANGE leaderboard:products:sold 0 9 WITHSCORES
+
+# 4. Danh sach san pham vua xem theo user (List + TTL 7 ngay)
+LPUSH recent:views:member:2 "B07H8W6RH1"
+LTRIM recent:views:member:2 0 9
+EXPIRE recent:views:member:2 604800
+LRANGE recent:views:member:2 0 9
+
+# 5. Hash thong ke Cache Hit / Miss
+HINCRBY metrics:redis:cache hits 1
+HGETALL metrics:redis:cache
+
+# 6. Kiem tra tong so key & Backup RDB/AOF
+DBSIZE
+BGSAVE

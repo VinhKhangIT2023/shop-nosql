@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thống kê quản trị &amp; NoSQL</title>
+<link rel="stylesheet" th:href="@{/css/app.css}"><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}"><script defer th:src="@{/js/admin-operations.js}" th:if="${ui.admin and !ui.restricted}"></script><script defer th:src="@{/js/statistics.js}"></script><script defer th:src="@{/js/nosql-features.js}"></script></head>
+<body><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell ops-shell" th:classappend="${ui.restricted} ? 'restricted-shell'"><aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+<main id="main-content" tabindex="-1" class="admin-ops" data-admin-ops="statistics" th:attr="data-admin-owner=${uiAdminOwner}">
+
+<div class="ops-heading"><div><p class="eyebrow">QUẢN TRỊ / HỆ THỐNG ĐA CSDL</p><h1>Thống kê đơn hàng &amp; Hệ thống NoSQL</h1><p>Theo dõi đồng thời 4 hệ lưu trữ: MySQL (RDBMS), MongoDB (Document), Redis (Key-Value) và Elasticsearch (Search Engine).</p></div></div>
+
+<section id="nosql-admin-dashboard" class="ops-panel">
+  <div class="section-heading">
+    <h2>Trạng thái 4 hệ CSDL (MySQL · MongoDB · Redis · Elasticsearch)</h2>
+    <div class="nosql-admin-actions">
+      <button type="button" id="btn-es-reindex" class="button-secondary">Đồng bộ lại Elasticsearch</button>
+      <button type="button" id="btn-redis-promo" class="button-secondary">Tạo mã TTL Redis (30p)</button>
+    </div>
+  </div>
+  <p id="nosql-admin-status" class="ops-status" role="status"></p>
+  <div id="nosql-admin-cards" class="ops-metric-grid">Đang tải trạng thái các hệ NoSQL…</div>
+</section>
+
+<p id="ops-status" class="ops-status" role="status" tabindex="-1"></p>
+<form id="statistics-filter" class="ops-panel ops-date-filter" novalidate><label>Từ ngày (UTC)<input id="statistics-from" type="date" min="1000-01-01" max="9998-12-31" required aria-describedby="statistics-range-help statistics-range-error"></label><label>Đến ngày (UTC)<input id="statistics-to" type="date" min="1000-01-01" max="9998-12-31" required aria-describedby="statistics-range-help statistics-range-error"></label><div class="ops-actions"><button id="statistics-submit">Áp dụng khoảng ngày</button><button type="button" id="btn-stats-refresh" class="button-info">Làm mới ngay</button></div><div class="ops-live-bar"><label class="checkbox-inline"><input type="checkbox" id="stats-auto-refresh" checked> Tự động cập nhật real-time (mỗi 5 giây)</label><small id="statistics-range-help">Gồm ngày đầu và cuối, tối đa 366 ngày UTC.</small></div><p id="statistics-range-error" class="ops-field-error" role="alert"></p></form>
+<p id="statistics-status" class="ops-status" role="status" tabindex="-1">Đang tải thống kê…</p><section id="statistics-content" aria-label="Kết quả thống kê" data-private></section>
+<noscript><p class="notice">Bật JavaScript để dùng các tương tác quản trị.</p></noscript>
+</main></div><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đăng ký tài khoản — Shop NoSQL</title><script>try{if(localStorage.getItem('shop_nosql_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/account.js}" defer></script><script th:src="@{/js/ui-enhance.js}" defer></script></head>
+<body class="auth-page auth-standalone">
+<main id="main-content" tabindex="-1" class="auth-stage">
+  <div class="auth-bg-anim" aria-hidden="true">
+    <div class="auth-grid-overlay"></div>
+    <span class="auth-orb orb-1"></span>
+    <span class="auth-orb orb-2"></span>
+    <span class="auth-orb orb-3"></span>
+    <div class="auth-float-badge badge-tl">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="10" width="36" height="44" rx="10" fill="rgba(16,185,129,0.22)" stroke="rgba(52,211,153,0.6)" stroke-width="2"/>
+        <circle cx="32" cy="25" r="7" fill="rgba(255,255,255,0.9)"/>
+        <path d="M22 44C22 38 26.5 34.5 32 34.5C37.5 34.5 42 38 42 44" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="auth-float-badge badge-tr">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="22" fill="rgba(59,130,246,0.2)" stroke="rgba(96,165,250,0.55)" stroke-width="2"/>
+        <path d="M22 32L29 39L43 24" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="auth-float-badge badge-bl">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="14" width="48" height="36" rx="10" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.55)" stroke-width="2"/>
+        <circle cx="22" cy="32" r="6" fill="#fbbf24"/>
+        <rect x="33" y="26" width="16" height="4" rx="2" fill="rgba(255,255,255,0.85)"/>
+        <rect x="33" y="34" width="11" height="4" rx="2" fill="rgba(255,255,255,0.45)"/>
+      </svg>
+    </div>
+    <div class="auth-float-badge badge-br">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="18" width="44" height="34" rx="10" fill="rgba(99,102,241,0.2)" stroke="rgba(129,140,248,0.6)" stroke-width="2"/>
+        <path d="M22 18V14C22 8.5 26.5 4 32 4C37.5 4 42 8.5 42 14V18" stroke="#a5b4fc" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="32" cy="35" r="5" fill="#38bdf8"/>
+      </svg>
+    </div>
+  </div>
+
+  <section class="auth-card auth-card-centered" aria-label="Đăng ký tài khoản">
+    <div class="auth-card-head auth-card-head-centered">
+      <a th:href="@{/}" class="auth-brand-icon is-register" title="Về trang chủ Shop NoSQL" aria-label="Về trang chủ Shop NoSQL">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      </a>
+      <h2>Đăng ký tài khoản</h2>
+      <p>Tạo tài khoản Shop NoSQL để mua sắm và theo dõi đơn hàng</p>
+    </div>
+    <div class="form-errors" role="alert" th:if="${errors != null}">
+      <p>Vui lòng kiểm tra lại thông tin.</p>
+      <ul><li th:each="error : ${errors.values()}" th:text="${error}"></li></ul>
+    </div>
+    <form method="post" th:action="@{/auth/register}" autocomplete="off">
+      <div class="auth-field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="off" required placeholder="name@example.com" aria-describedby="email-help email-error" th:attr="aria-invalid=${errors != null and errors.containsKey('email')}" th:autofocus="${errors != null and errors.containsKey('email')}" th:value="${formEmail}" maxlength="254">
+        <span class="field-hint" id="email-help"></span>
+        <span class="field-error" id="email-error" th:text="${errors != null and errors.containsKey('email') ? errors['email'] : ''}"></span>
+      </div>
+      <div class="auth-field">
+        <label for="name">Tên hiển thị</label>
+        <input id="name" name="display_name" type="text" autocomplete="off" required placeholder="VD: Nguyễn Văn An" aria-describedby="name-help name-error" th:attr="aria-invalid=${errors != null and errors.containsKey('display_name')}" th:autofocus="${errors != null and errors.containsKey('display_name') and !errors.containsKey('email')}" th:value="${formName}" maxlength="240">
+        <span class="field-hint" id="name-help">Từ 1 đến 120 ký tự.</span>
+        <span class="field-error" id="name-error" th:text="${errors != null and errors.containsKey('display_name') ? errors['display_name'] : ''}"></span>
+      </div>
+      <div class="auth-field">
+        <label for="password">Mật khẩu</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required placeholder="8–128 ký tự" aria-describedby="password-help password-error" th:attr="aria-invalid=${errors != null and errors.containsKey('password')}" th:autofocus="${errors != null and errors.containsKey('password') and !errors.containsKey('email') and !errors.containsKey('display_name')}">
+        <span class="field-hint" id="password-help">8–128 ký tự. Giữ nguyên cả khoảng trắng bạn nhập.</span>
+        <span class="field-error" id="password-error" th:text="${errors != null and errors.containsKey('password') ? errors['password'] : ''}"></span>
+      </div>
+      <div class="auth-field">
+        <label for="confirmation">Nhập lại mật khẩu</label>
+        <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" required placeholder="Nhập lại mật khẩu" aria-describedby="confirmation-help confirmation-error" th:attr="aria-invalid=${errors != null and errors.containsKey('confirmation')}" th:autofocus="${errors != null and errors.containsKey('confirmation') and !errors.containsKey('email') and !errors.containsKey('display_name') and !errors.containsKey('password')}">
+        <span class="field-hint" id="confirmation-help"></span>
+        <span class="field-error" id="confirmation-error" th:text="${errors != null and errors.containsKey('confirmation') ? errors['confirmation'] : ''}"></span>
+      </div>
+      <button type="submit" class="button-primary auth-submit-btn">Tạo tài khoản →</button>
+    </form>
+    <p class="auth-note">Tài khoản mới được kích hoạt ngay để bạn đăng nhập và mua sắm.</p>
+    <p class="auth-switch">Đã có tài khoản? <a th:href="@{/auth/login}">Đăng nhập ngay</a></p>
+    <p class="auth-home-back"><a th:href="@{/}">← Về trang chủ cửa hàng</a></p>
+  </section>
+</main>
+</body></html>

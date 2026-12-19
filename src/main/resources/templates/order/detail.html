@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Chi tiết đơn hàng</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/purchase.js}" defer></script><script th:src="@{/js/customer-orders.js}" defer></script><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}"><script th:src="@{/js/account.js}" defer></script></head><body class="member-page purchase-page"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<div class="role-shell member-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('member')}"></aside>
+  <main id="orders-app" tabindex="-1" data-mode="detail" th:attr="data-order-id=${orderId}">
+    <span id="main-content" tabindex="-1"></span>
+    <nav class="breadcrumb" aria-label="Đường dẫn"><a th:href="@{/}">Trang chủ</a><span>/</span><a id="orders-back-crumb" th:href="@{/account/orders}">Đơn của tôi</a><span>/</span><span>Chi tiết đơn</span></nav>
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">TÀI KHOẢN CỦA TÔI · CHI TIẾT ĐƠN</p>
+        <h1>Chi tiết đơn hàng</h1>
+      </div>
+      <div class="order-top-tools">
+        <button id="orders-reload" type="button" class="button-secondary">Tải lại trạng thái</button>
+        <a id="orders-back" class="button button-secondary" href="/account/orders">← Đơn của tôi</a>
+      </div>
+    </div>
+    <p id="orders-status" class="status-strip-single" data-purchase-status role="status" aria-live="polite">Đang tải đơn…</p>
+    <section id="orders-content" data-purchase-private aria-label="Đơn hàng của tài khoản"></section>
+    <div class="order-actions-card purchase-card">
+      <div class="order-actions">
+        <button id="order-payment" type="button" class="button-primary" hidden>Tiếp tục thanh toán VNPAY sandbox</button>
+        <button id="order-demo-payment" type="button" class="button-primary" hidden>Xác nhận thanh toán demo</button>
+        <button id="order-readd" type="button" class="button-secondary" hidden>Thêm lại vào giỏ</button>
+        <button id="order-cancel" type="button" class="button-secondary" hidden>Hủy giữ hàng tại shop</button>
+        <a class="button button-secondary" href="/cart">Xem giỏ hiện tại</a>
+      </div>
+      <p class="muted order-actions-note">Môi trường demo đồ án: thao tác thêm lại sẽ đưa sản phẩm vào giỏ hiện tại để kiểm lại giá &amp; số lượng trước khi mua.</p>
+    </div>
+    <noscript>Cần bật JavaScript để xem và xử lý đơn.</noscript>
+  </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

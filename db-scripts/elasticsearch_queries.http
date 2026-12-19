@@ -1,0 +1,62 @@
+### Elasticsearch 8 REST API / Kibana Dev Tools (http://127.0.0.1:9200)
+
+### 1. Kiem tra trang thai Cluster & Index
+GET http://127.0.0.1:9200/_cluster/health?pretty
+GET http://127.0.0.1:9200/products/_count?pretty
+
+### 2. Xem Mapping cua Index products
+GET http://127.0.0.1:9200/products/_mapping?pretty
+
+### 3. Tim kiem toan van + Fuzzy matching (go sai chinh ta van tim ra)
+POST http://127.0.0.1:9200/products/_search
+Content-Type: application/json
+
+{
+  "query": {
+    "multi_match": {
+      "query": "coffe maker",
+      "fields": ["title^3", "brand^2", "categoryPath", "description"],
+      "fuzziness": "AUTO",
+      "operator": "and"
+    }
+  },
+  "size": 5
+}
+
+### 4. Truy van nang cao: Bool Filter (gia VND + thuong hieu) + Sap xep + Aggregations (Faceted Search)
+POST http://127.0.0.1:9200/products/_search
+Content-Type: application/json
+
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "multi_match": {
+            "query": "kitchen",
+            "fields": ["title^3", "brand^2", "categoryPath", "description"],
+            "fuzziness": "AUTO"
+          }
+        }
+      ],
+      "filter": [
+        { "range": { "priceVnd": { "gte": 100000, "lte": 2000000 } } }
+      ]
+    }
+  },
+  "sort": [
+    { "priceVnd": { "order": "asc" } }
+  ],
+  "aggs": {
+    "top_brands": {
+      "terms": { "field": "brand.keyword", "size": 10 }
+    },
+    "top_categories": {
+      "terms": { "field": "mainCategory", "size": 10 }
+    },
+    "price_stats": {
+      "stats": { "field": "priceVnd" }
+    }
+  },
+  "size": 10
+}

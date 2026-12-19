@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Xác nhận đơn hàng</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/purchase.js}" defer></script><script th:src="@{/js/checkout.js}" defer></script><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}"></head><body class="purchase-page checkout-page"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="checkout-app" tabindex="-1">
+  <span id="main-content" tabindex="-1"></span>
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a th:href="@{/}">Trang chủ</a><span>/</span><a th:href="@{/cart}">Giỏ hàng</a><span>/</span><span>Xác nhận đơn</span></nav>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">BƯỚC 02 · XÁC NHẬN ĐƠN HÀNG</p>
+      <h1>Xác nhận &amp; Thanh toán</h1>
+      <p class="section-caption" th:text="${localDemoPayment} ? 'Nhập thông tin nhận hàng, kiểm tra tổng tiền rồi xác nhận thanh toán demo.' : 'Nhập thông tin nhận hàng và thanh toán qua VNPAY sandbox.'"></p>
+    </div>
+    <a class="button button-secondary" href="/cart">← Về giỏ hàng</a>
+  </div>
+  <ol class="purchase-steps" aria-label="Hành trình mua">
+    <li id="step-cart" class="is-done"><span class="step-num">✓</span><span>Giỏ hàng</span></li>
+    <li id="step-checkout" class="is-current"><span class="step-num">2</span><span>Xác nhận đơn</span></li>
+    <li id="step-payment"><span class="step-num">3</span><span th:text="${localDemoPayment} ? 'Thanh toán demo' : 'Thanh toán VNPAY'">Thanh toán demo</span></li>
+  </ol>
+  <div class="checkout-workspace">
+    <div class="checkout-main purchase-columns">
+      <section class="purchase-card recipient-card">
+        <div class="purchase-card-heading">
+          <h2>Thông tin nhận hàng</h2>
+          <p>Thông tin dùng cho đơn demo; bản nháp được giữ tạm trong phiên.</p>
+        </div>
+        <form id="checkout-form">
+          <div class="auth-field"><label for="recipient-name">Tên người nhận</label><input id="recipient-name" data-recipient required maxlength="240" autocomplete="name" placeholder="VD: Nguyễn Văn An" aria-describedby="recipient-name-hint recipient-name-error" type="text"><span id="recipient-name-hint" class="field-hint">Tối đa 120 ký tự.</span><span id="recipient-name-error" class="field-error"></span></div>
+          <div class="auth-field"><label for="recipient-phone">Số điện thoại</label><input id="recipient-phone" data-recipient required maxlength="32" autocomplete="tel" placeholder="VD: 0901234567" aria-describedby="recipient-phone-hint recipient-phone-error" type="text"><span id="recipient-phone-hint" class="field-hint">Tối đa 32 ký tự.</span><span id="recipient-phone-error" class="field-error"></span></div>
+          <div class="auth-field"><label for="recipient-address">Địa chỉ nhận hàng</label><textarea id="recipient-address" data-recipient required maxlength="2000" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" aria-describedby="recipient-address-hint recipient-address-error" rows="3"></textarea><span id="recipient-address-hint" class="field-hint">Tối đa 1.000 ký tự, viết trên một dòng.</span><span id="recipient-address-error" class="field-error"></span></div>
+        </form>
+        <p id="checkout-draft-status" class="muted" role="status"></p>
+        <div class="notice"><strong>Lưu ý giữ hàng</strong><p>Tồn kho chỉ được giữ 15 phút sau khi hệ thống tạo đơn thành công.</p></div>
+      </section>
+
+      <aside class="purchase-card purchase-summary">
+        <div class="summary-head-row">
+          <h2>Đơn hàng của bạn</h2>
+          <span class="state-label" th:text="${localDemoPayment} ? 'DEMO' : 'VNPAY'">DEMO</span>
+        </div>
+        <p id="checkout-status" class="summary-note" data-purchase-status role="status" aria-live="polite">Bấm Xem trước đơn để kiểm giỏ.</p>
+        <section id="checkout-lines" data-purchase-private aria-label="Dòng hàng đã kiểm"></section>
+        <div class="summary-total-box">
+          <span>Tổng cộng</span>
+          <strong id="checkout-total" class="purchase-total">Chưa có bản xem trước</strong>
+        </div>
+        <p id="checkout-price-context" class="muted"></p>
+        <p id="checkout-payment-status" class="summary-note" role="status">Đang kiểm khả năng thanh toán…</p>
+        <div class="summary-actions-stack">
+          <button id="checkout-preview" type="button" class="button-secondary" disabled>Xem trước đơn / kiểm lại giá</button>
+          <button id="checkout-confirm" type="submit" form="checkout-form" class="button-primary" disabled>Xác nhận tạo đơn demo</button>
+          <button id="checkout-payment" type="button" class="button-primary" hidden>Xác nhận thanh toán demo</button>
+          <button id="checkout-cancel" type="button" class="button-danger" hidden>Hủy đơn &amp; quay lại sửa</button>
+          <button id="checkout-new" type="button" class="button-secondary" hidden>Đặt đơn hàng khác</button>
+        </div>
+        <section id="checkout-order" data-purchase-private role="status" aria-live="polite"></section>
+        <a class="plain-link" href="/account/orders">Xem đơn của tôi và trạng thái →</a>
+      </aside>
+    </div>
+  </div>
+  <noscript>Cần bật JavaScript để xem và xác nhận đơn.</noscript>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

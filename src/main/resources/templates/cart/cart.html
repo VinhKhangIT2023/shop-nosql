@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Giỏ hàng của bạn</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/purchase.js}" defer></script><script th:src="@{/js/cart.js}" defer></script><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}"></head><body class="purchase-page"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="cart-app" tabindex="-1" th:attr="data-merge-pending=${mergePending == true}">
+  <span id="main-content" tabindex="-1"></span>
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Giỏ hàng</span></nav>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">BƯỚC 01 · GIỎ HÀNG</p>
+      <h1>Giỏ hàng của bạn</h1>
+      <p class="section-caption">Kiểm tra sản phẩm và số lượng trước khi chuyển sang xác nhận đơn hàng.</p>
+    </div>
+    <a class="button button-secondary" href="/products">← Tiếp tục mua sắm</a>
+  </div>
+  <ol class="purchase-steps" aria-label="Hành trình mua">
+    <li class="is-current"><span class="step-num">1</span><span>Giỏ hàng</span></li>
+    <li><span class="step-num">2</span><span>Xác nhận đơn</span></li>
+    <li><span class="step-num">3</span><span>Thanh toán</span></li>
+  </ol>
+  <p th:if="${mergeNotice != null}" th:text="${mergeNotice}" class="notice" role="alert"></p>
+  <div class="status-strip">
+    <p id="cart-status" data-purchase-status role="status" aria-live="polite">Đang tải giỏ…</p>
+  </div>
+  <div class="purchase-columns">
+    <section class="purchase-card">
+      <div class="purchase-card-heading">
+        <h2>Sản phẩm trong giỏ</h2>
+        <p id="cart-count"></p>
+      </div>
+      <div id="cart-items" data-purchase-private aria-label="Các sản phẩm trong giỏ"></div>
+    </section>
+    <aside class="purchase-card purchase-summary">
+      <h2>Tóm tắt đơn hàng</h2>
+      <div class="summary-total-box">
+        <span>Tạm tính</span>
+        <strong id="cart-total" class="purchase-total">Đang kiểm tra…</strong>
+      </div>
+      <p id="cart-block" class="summary-note">Cần tải giỏ thành công trước khi tiếp tục.</p>
+      <button id="cart-next" type="button" class="button-primary" disabled>Tiếp tục xác nhận</button>
+      <button id="cart-reload" type="button" class="button-secondary">Tải lại giỏ để đối chiếu</button>
+      <a class="plain-link summary-login-link" th:unless="${ui.authenticated}" href="/auth/login?next=%2Fcart">Đăng nhập để xem &amp; gộp giỏ tài khoản →</a>
+      <p class="summary-footnote">Giỏ khách hết hạn sau 7 ngày không hoạt động; giỏ thành viên được lưu lâu dài trong tài khoản.</p>
+    </aside>
+  </div>
+  <noscript>Cần bật JavaScript để xem và sửa giỏ.</noscript>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

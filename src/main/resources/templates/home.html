@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shop NoSQL — Cửa hàng Gia dụng &amp; Đời sống</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/catalog.js}" defer></script><script th:src="@{/js/purchase.js}" defer></script><script th:src="@{/js/cart.js}" defer></script><script th:src="@{/js/nosql-features.js}" defer></script><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}">
+</head><body class="c3-storefront" data-catalog-endpoint="/api/products?size=6"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main-content" tabindex="-1">
+<section class="store-hero" aria-labelledby="home-title">
+  <div class="hero-copy">
+    <p class="eyebrow">POLYGLOT E-COMMERCE · 15.700+ SẢN PHẨM</p>
+    <h1 id="home-title">Không gian sống tinh tế,<br>chọn lựa thông minh.</h1>
+    <p>Khám phá hơn 15.700 sản phẩm gia dụng &amp; đời sống với tìm kiếm tức thì bằng Elasticsearch, đánh giá thật từ MongoDB và bảng xếp hạng Redis thời gian thực.</p>
+    <div class="hero-actions">
+      <a class="button button-hero-primary" th:href="@{/products}">Khám phá sản phẩm →</a>
+      <a class="button button-hero-ghost" th:href="@{/trending}">Top nổi bật Redis</a>
+    </div>
+    <div class="hero-tech-strip" aria-label="Kiến trúc 4 cơ sở dữ liệu">
+      <span>MySQL 8 · Catalog &amp; Orders</span>
+      <span>Elasticsearch 8 · Fuzzy Search</span>
+      <span>MongoDB 7 · Reviews &amp; Q&amp;A</span>
+      <span>Redis 7 · Cache &amp; ZSET</span>
+    </div>
+  </div>
+  <div class="hero-visual" th:if="${catalog != null and !#lists.isEmpty(catalog.items)}">
+    <div class="hero-spotlight-card">
+      <span class="spotlight-label">Sản phẩm nổi bật</span>
+      <a class="hero-image product-image" th:href="@{/products/{id}(id=${catalog.items[0].product_id})}">
+        <span>Khám phá sản phẩm của shop</span>
+        <img th:if="${catalog.items[0].image_url != null}" th:src="${catalog.items[0].image_url}" th:alt="${catalog.items[0].title}" referrerpolicy="no-referrer">
+      </a>
+      <p class="spotlight-title" th:text="${catalog.items[0].title}"></p>
+      <div class="spotlight-foot">
+        <strong class="spotlight-price" data-catalog-price th:attr="data-price=${catalog.items[0].effective_price_vnd}" th:text="${catalog.items[0].effective_price_vnd != null ? catalog.items[0].effective_price_vnd + ' VND' : ''}"></strong>
+        <a class="button button-secondary" th:href="@{/products/{id}(id=${catalog.items[0].product_id})}">Xem ngay →</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual hero-guide" th:unless="${catalog != null and !#lists.isEmpty(catalog.items)}">
+    <div class="hero-spotlight-card">
+      <h2>Chọn theo điều bạn cần</h2>
+      <p>Tìm sản phẩm, xem đánh giá MongoDB và bảng xếp hạng xu hướng Redis trước khi đặt mua.</p>
+    </div>
+  </div>
+</section>
+
+<section class="home-categories" th:if="${catalog != null and !#lists.isEmpty(catalog.categories)}">
+  <div class="section-heading">
+    <h2>Khám phá danh mục</h2>
+    <a class="plain-link" th:href="@{/products}">Xem tất cả danh mục →</a>
+  </div>
+  <div class="category-links">
+    <a th:each="category, stat : ${catalog.categories}" th:if="${stat.index < 6}" th:href="@{/products(category_id=${category.category_id})}">
+      <span class="category-name" th:text="${category.normalized_path}"></span>
+      <span class="category-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>
+
+<section aria-labelledby="products-heading">
+  <div class="section-heading">
+    <h2 id="products-heading">Khám phá sản phẩm</h2>
+    <a class="plain-link" th:href="@{/products}">Xem danh sách đầy đủ →</a>
+  </div>
+  <div class="empty-state" th:if="${catalogError == true}" role="alert">
+    <h3>Chưa thể tải danh mục</h3>
+    <p>Vui lòng thử lại sau. Đây là lỗi tải dữ liệu.</p>
+    <a class="button button-secondary" th:href="@{/}">Tải lại trang</a>
+  </div>
+  <div class="empty-state" th:if="${catalog != null and catalog.generation_id == null}" role="status">
+    <h3>Danh mục đang được chuẩn bị</h3>
+    <p>Sản phẩm chưa được công bố. Bạn có thể quay lại sau.</p>
+  </div>
+  <div th:if="${catalog != null and catalog.generation_id != null}">
+    <p class="notice" th:if="${catalog.publication_state == 'SWITCHING'}" role="status">Danh mục đang cập nhật; bạn vẫn có thể xem sản phẩm.</p>
+    <p class="section-caption" th:text="|${catalog.total} sản phẩm sẵn sàng trong catalog · Giá và tồn kho được đối chiếu trực tiếp khi thêm vào giỏ.|"></p>
+    <p th:if="${#lists.isEmpty(catalog.items)}" class="empty-state" role="status">Chưa có sản phẩm hiển thị trong danh mục.</p>
+    <div class="product-grid">
+      <th:block th:each="product : ${catalog.items}">
+        <article th:replace="~{fragments/catalog :: card(${product})}"></article>
+      </th:block>
+    </div>
+  </div>
+</section>
+
+<section class="ai-invitation">
+  <div>
+    <p class="eyebrow">REDIS REAL-TIME LEADERBOARD</p>
+    <h2>Khám phá sản phẩm được quan tâm nhất</h2>
+    <p>Theo dõi bảng xếp hạng lượt xem, sản phẩm bán chạy, từ khóa tìm kiếm phổ biến và mã ưu đãi TTL thời gian thực.</p>
+  </div>
+  <a class="button button-hero-primary" th:href="@{/trending}">Xem bảng xếp hạng →</a>
+</section>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

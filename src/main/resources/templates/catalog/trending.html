@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng xếp hạng &amp; Xu hướng — Redis Leaderboard</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/catalog.js}" defer></script>
+  <script th:src="@{/js/purchase.js}" defer></script>
+  <script th:src="@{/js/cart.js}" defer></script>
+  <script th:src="@{/js/nosql-features.js}" defer></script>
+  <meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}">
+</head>
+<body class="c3-storefront">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main-content" tabindex="-1">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Bảng xếp hạng</span></nav>
+  <div class="page-intro-block">
+    <p class="eyebrow">THỜI GIAN THỰC · REDIS KEY-VALUE &amp; SORTED SET</p>
+    <h1>Bảng xếp hạng sản phẩm nổi bật</h1>
+    <p class="section-caption">Dữ liệu được cập nhật tức thì qua Redis Sorted Set (<code>ZSET</code>), danh sách vừa xem (<code>List + TTL</code>) và mã ưu đãi tạm (<code>String + TTL</code>).</p>
+  </div>
+
+  <div class="promo-banner" th:if="${flashPromo != null}">
+    <div class="promo-badge">FLASH PROMO · REDIS TTL</div>
+    <div class="promo-copy">
+      <strong>Mã ưu đãi: <code>NOSQL2026</code></strong> — <span th:text="${flashPromo}"></span>
+    </div>
+    <span class="nosql-badge" th:if="${flashPromoTtl != null and flashPromoTtl > 0}" th:text="|Còn hiệu lực: ${flashPromoTtl} giây|"></span>
+  </div>
+
+  <section class="nosql-panel" th:if="${!#lists.isEmpty(topKeywords)}">
+    <div class="section-heading">
+      <h2>Từ khóa tìm kiếm phổ biến</h2>
+      <span class="nosql-badge">Redis ZSET</span>
+    </div>
+    <div class="facet-pills">
+      <a th:each="kw : ${topKeywords}" class="facet-pill"
+         th:href="@{/products(keyword=${kw.keyword})}"
+         th:text="|${kw.keyword} (${kw.count})|"></a>
+    </div>
+  </section>
+
+  <div class="trending-grid">
+    <section class="nosql-panel">
+      <div class="section-heading"><h2>Top xem nhiều nhất</h2><span class="nosql-badge">Redis ZINCRBY</span></div>
+      <p class="empty-state" th:if="${#lists.isEmpty(topViewed)}">Chưa có lượt xem nào được ghi nhận.</p>
+      <div class="trending-list" th:if="${!#lists.isEmpty(topViewed)}">
+        <div class="trending-row" th:each="entry,st : ${topViewed}">
+          <span class="rank-badge" th:classappend="${st.index == 0 ? ' rank-1' : (st.index == 1 ? ' rank-2' : (st.index == 2 ? ' rank-3' : ''))}" th:text="|#${st.index + 1}|"></span>
+          <div class="trending-info">
+            <a th:href="@{/products/{id}(id=${entry.id})}" th:text="${entry.card.title}"></a>
+            <small th:text="|${entry.card.category_path} · ${entry.card.effective_price_vnd != null ? entry.card.effective_price_vnd + ' VND' : ''}|"></small>
+          </div>
+          <span class="nosql-badge" th:text="|${entry.score} lượt xem|"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="nosql-panel">
+      <div class="section-heading"><h2>Top sản phẩm bán chạy</h2><span class="nosql-badge">Redis ZSET</span></div>
+      <p class="empty-state" th:if="${#lists.isEmpty(topSold)}">Chưa có đơn hàng nào được ghi nhận.</p>
+      <div class="trending-list" th:if="${!#lists.isEmpty(topSold)}">
+        <div class="trending-row" th:each="entry,st : ${topSold}">
+          <span class="rank-badge" th:classappend="${st.index == 0 ? ' rank-1' : (st.index == 1 ? ' rank-2' : (st.index == 2 ? ' rank-3' : ''))}" th:text="|#${st.index + 1}|"></span>
+          <div class="trending-info">
+            <a th:href="@{/products/{id}(id=${entry.id})}" th:text="${entry.card.title}"></a>
+            <small th:text="|${entry.card.category_path} · ${entry.card.effective_price_vnd != null ? entry.card.effective_price_vnd + ' VND' : ''}|"></small>
+          </div>
+          <span class="nosql-badge" th:text="|${entry.score} đã đặt|"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="nosql-panel" th:if="${!#lists.isEmpty(recentViewed)}">
+    <div class="section-heading"><h2>Sản phẩm bạn vừa xem</h2><span class="nosql-badge">Redis List · TTL 7 ngày</span></div>
+    <div class="product-grid"><th:block th:each="item : ${recentViewed}"><article th:replace="~{fragments/catalog :: card(${item})}"></article></th:block></div>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

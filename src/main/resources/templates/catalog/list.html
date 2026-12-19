@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sản phẩm của shop</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/catalog.js}" defer></script><script th:src="@{/js/purchase.js}" defer></script><script th:src="@{/js/cart.js}" defer></script><script th:src="@{/js/nosql-features.js}" defer></script><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}"></head>
+<body class="c3-storefront" data-catalog-endpoint="list"><th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main-content" tabindex="-1"><nav class="breadcrumb" aria-label="Đường dẫn"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Sản phẩm</span></nav><div class="page-intro-block"><p class="eyebrow">TÌM KIẾM THÔNG MINH · ELASTICSEARCH &amp; MYSQL</p><h1>Sản phẩm của shop</h1><p class="section-caption">Tìm theo tên, thương hiệu, danh mục hoặc khoảng giá. Hỗ trợ tìm kiếm toàn văn &amp; gần đúng (fuzzy) với Elasticsearch.</p></div>
+<form method="get" th:action="@{/products}" class="catalog-filters">
+<label for="catalog-keyword" class="filter-keyword">Từ khóa<input id="catalog-keyword" name="keyword" maxlength="200" th:value="${filter.keyword}" type="search" placeholder="Nhập tên sản phẩm hoặc thương hiệu..."></label>
+<label for="catalog-category">Danh mục<select id="catalog-category" name="category_id"><option value="">Tất cả danh mục</option><option th:each="category : ${catalog.categories}" th:value="${category.category_id}" th:text="${category.normalized_path}" th:selected="${category.category_id == filter.categoryId}"></option></select></label>
+<label for="catalog-brand" th:if="${brandFacets != null and !#lists.isEmpty(brandFacets)}">Thương hiệu<select id="catalog-brand" name="brand"><option value="">Tất cả thương hiệu</option><option th:each="b : ${brandFacets}" th:value="${b.key}" th:text="|${b.key} (${b.count})|" th:selected="${b.key == selectedBrand}"></option></select></label>
+<label for="catalog-min">Giá từ (VND)<input id="catalog-min" name="min_price_vnd" type="number" min="0" step="1" th:value="${filter.minPrice}" placeholder="0"></label><label for="catalog-max">Giá đến (VND)<input id="catalog-max" name="max_price_vnd" type="number" min="0" step="1" th:value="${filter.maxPrice}" placeholder="Không giới hạn"></label>
+<label for="catalog-sort">Sắp xếp<select id="catalog-sort" name="sort"><option value="relevance" th:selected="${selectedSort == 'relevance' or selectedSort == null}">Phù hợp nhất</option><option value="price_asc" th:selected="${selectedSort == 'price_asc'}">Giá tăng dần</option><option value="price_desc" th:selected="${selectedSort == 'price_desc'}">Giá giảm dần</option><option value="rating_desc" th:selected="${selectedSort == 'rating_desc'}">Đánh giá cao nhất</option></select></label>
+<input type="hidden" name="size" th:value="${filter.size}"><div class="filter-actions"><button type="submit">Tìm sản phẩm</button><a class="button button-secondary" th:href="@{/products(size=${filter.size})}">Xóa bộ lọc</a></div></form>
+<div class="nosql-banner" th:if="${searchEngine != null}">
+  <span class="nosql-badge" th:text="${searchEngine == 'elasticsearch' ? 'Elasticsearch · ' + searchTookMs + ' ms' : 'MySQL Catalog'}"></span>
+  <span class="facet-pills" th:if="${brandFacets != null and !#lists.isEmpty(brandFacets)}">
+    Thương hiệu nổi bật:
+    <a th:each="b,st : ${brandFacets}" th:if="${st.index < 6}" class="facet-pill"
+       th:classappend="${b.key == selectedBrand} ? ' active'"
+       th:href="@{/products(keyword=${filter.keyword},category_id=${filter.categoryId},brand=${b.key},min_price_vnd=${filter.minPrice},max_price_vnd=${filter.maxPrice},sort=${selectedSort},size=${filter.size})}"
+       th:text="|${b.key} (${b.count})|"></a>
+  </span>
+</div>
+<section th:if="${catalog.generation_id == null}" class="empty-state" role="status"><h2>Danh mục đang được chuẩn bị</h2><p>Sản phẩm chưa được công bố. Bạn có thể quay lại sau để xem danh mục của shop.</p></section>
+<p th:if="${catalog.publication_state == 'SWITCHING'}" class="notice" role="status">Danh mục đang cập nhật; bạn vẫn có thể xem sản phẩm.</p>
+<section th:if="${catalog.generation_id != null and #lists.isEmpty(catalog.items)}" class="empty-state" role="status"><h2 th:text="${catalog.total == 0 ? 'Không tìm thấy sản phẩm phù hợp' : 'Trang này không có sản phẩm'}"></h2><p>Thử đổi điều kiện lọc hoặc quay về trang đầu.</p><a class="button button-secondary" th:href="@{/products(keyword=${filter.keyword},category_id=${filter.categoryId},brand=${selectedBrand},min_price_vnd=${filter.minPrice},max_price_vnd=${filter.maxPrice},sort=${selectedSort},size=${filter.size})}">Về trang đầu kết quả</a></section>
+<p th:if="${catalog.total > 0}" class="catalog-result" th:text="|Tìm thấy ${catalog.total} sản phẩm · Hiển thị ${#lists.size(catalog.items)} sản phẩm trên trang này|"></p><div class="product-grid"><th:block th:each="product : ${catalog.items}"><article th:replace="~{fragments/catalog :: card(${product})}"></article></th:block></div>
+<nav aria-label="Trang sản phẩm" class="pagination" th:if="${catalog.generation_id != null and catalog.total > 0}">
+  <a class="button button-secondary pagination-nav" rel="prev" th:if="${filter.page > 0}" th:href="@{/products(keyword=${filter.keyword},category_id=${filter.categoryId},brand=${selectedBrand},min_price_vnd=${filter.minPrice},max_price_vnd=${filter.maxPrice},sort=${selectedSort},page=${filter.page - 1},size=${filter.size})}">← Trang trước</a>
+  <span class="button button-secondary pagination-nav is-disabled" aria-disabled="true" th:unless="${filter.page > 0}">← Trang trước</span>
+  <div class="pagination-pages" th:if="${paginationPages != null}">
+    <th:block th:each="p : ${paginationPages}">
+      <span class="pagination-ellipsis" th:if="${p < 0}" aria-hidden="true">…</span>
+      <a class="pagination-num" th:if="${p >= 0}"
+         th:classappend="${p == filter.page} ? ' is-active'"
+         th:attr="aria-current=${p == filter.page ? 'page' : null}"
+         th:href="@{/products(keyword=${filter.keyword},category_id=${filter.categoryId},brand=${selectedBrand},min_price_vnd=${filter.minPrice},max_price_vnd=${filter.maxPrice},sort=${selectedSort},page=${p},size=${filter.size})}"
+         th:text="${p + 1}"></a>
+    </th:block>
+  </div>
+  <a class="button button-secondary pagination-nav" rel="next" th:if="${(filter.page + 1L) * filter.size < catalog.total}" th:href="@{/products(keyword=${filter.keyword},category_id=${filter.categoryId},brand=${selectedBrand},min_price_vnd=${filter.minPrice},max_price_vnd=${filter.maxPrice},sort=${selectedSort},page=${filter.page + 1},size=${filter.size})}">Trang sau →</a>
+  <span class="button button-secondary pagination-nav is-disabled" aria-disabled="true" th:unless="${(filter.page + 1L) * filter.size < catalog.total}">Trang sau →</span>
+</nav>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

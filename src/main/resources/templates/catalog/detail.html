@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${product.title}">Chi tiết sản phẩm</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/catalog.js}" defer></script><script th:src="@{/js/purchase.js}" defer></script><script th:src="@{/js/cart.js}" defer></script><script th:src="@{/js/nosql-features.js}" defer></script><meta name="purchase-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}"></head>
+<body class="c3-storefront"><th:block th:replace="~{fragments/layout :: header}"></th:block><main id="main-content" tabindex="-1"><nav class="breadcrumb" aria-label="Đường dẫn"><a th:href="@{/}">Trang chủ</a><span>/</span><a th:href="@{/products}" data-catalog-return>Sản phẩm</a><span>/</span><span>Chi tiết</span></nav>
+<article class="product-detail-shell">
+  <div class="product-detail">
+    <section class="detail-gallery" aria-label="Ảnh sản phẩm">
+      <div class="product-image detail-photo">
+        <span>Chưa có ảnh khả dụng</span>
+        <img th:if="${!product.images.isEmpty()}" th:src="${product.images[0]}" th:alt="${product.title}" referrerpolicy="no-referrer" id="detail-main-image">
+      </div>
+      <div class="detail-thumbnails" th:if="${#lists.size(product.images) > 1}">
+        <button type="button" class="button-secondary" th:each="image,stat : ${product.images}" th:attr="data-detail-image=${image},aria-label=|Xem ảnh ${stat.index + 1}|,aria-pressed=${stat.index == 0}">
+          <img th:src="${image}" th:alt="|Ảnh ${stat.index + 1} của ${product.title}|" referrerpolicy="no-referrer">
+        </button>
+      </div>
+    </section>
+
+    <section class="detail-copy">
+      <p class="eyebrow" th:text="${product.category_path}"></p>
+      <div class="nosql-badges-row">
+        <span class="nosql-badge" th:if="${redisCacheHit == true}">Redis Cache HIT</span>
+        <span class="nosql-badge muted" th:if="${redisCacheHit == false}">MySQL → Redis Cached</span>
+        <span class="nosql-badge" th:if="${reviewSummary != null and reviewSummary.totalReviews > 0}" th:text="|★ ${reviewSummary.averageRating} (${reviewSummary.totalReviews} đánh giá)|"></span>
+      </div>
+      <h1 th:text="${product.title}"></h1>
+      <p class="detail-code" th:text="|Mã sản phẩm: ${product.product_id}|"></p>
+      <div class="detail-price-card">
+        <div>
+          <p class="product-price" data-catalog-price th:attr="data-price=${product.effective_price_vnd ?: ''}" th:text="${product.effective_price_vnd != null ? product.effective_price_vnd + ' VND' : 'Chưa có giá hợp lệ'}"></p>
+          <p class="catalog-warning" data-catalog-warning th:text="${product.warning}" role="status"></p>
+          <p class="availability-note" data-catalog-stock th:text="${product.availability == 'OUT_OF_STOCK' ? 'Hết hàng' : (product.availability == 'UNAVAILABLE' ? 'Chưa thể mua sản phẩm này.' : (product.availability == 'PRICE_UNAVAILABLE' ? 'Chưa có giá hợp lệ để mua.' : ''))}"></p>
+        </div>
+        <span class="stock-pill stock-ok" th:if="${product.availability == 'AVAILABLE'}">Sẵn hàng</span>
+        <span class="stock-pill stock-out" th:if="${product.availability != 'AVAILABLE'}">Tạm hết / Ngừng bán</span>
+      </div>
+
+      <div class="detail-quick-meta">
+        <div><span>Thương hiệu</span><strong th:text="${product.attributes['brand'] ?: 'Chưa cập nhật'}"></strong></div>
+        <div><span>Chất liệu</span><strong th:text="${product.attributes['material'] ?: 'Chưa cập nhật'}"></strong></div>
+        <div><span>Màu sắc</span><strong th:text="${product.attributes['color_raw'] ?: (product.attributes['color'] ?: 'Chưa cập nhật')}"></strong></div>
+      </div>
+
+      <div class="detail-actions">
+        <button type="button" class="button-primary detail-add-btn" th:if="${!ui.admin}" th:attr="data-cart-product=${product.product_id},data-catalog-availability=${product.availability},title=${product.warning}" th:disabled="${product.availability != 'AVAILABLE'}" th:text="${product.availability == 'AVAILABLE' ? 'Thêm 1 vào giỏ' : 'Tạm chưa thể thêm vào giỏ'}"></button>
+        <a class="button button-secondary" th:if="${!ui.admin}" th:href="@{/cart}">Xem giỏ hàng</a>
+        <a class="button button-info" th:if="${ui.admin}" th:href="@{/admin/products(keyword=${product.product_id})}">Quản lý sản phẩm</a>
+        <a class="button button-secondary" th:href="@{/trending}">Bảng xếp hạng</a>
+      </div>
+      <p class="section-caption" th:text="${ui.admin} ? 'Bạn đang xem sản phẩm dưới chế độ Quản trị viên (không sử dụng giỏ hàng).' : 'Giá và tồn kho được kiểm tra trực tiếp khi thêm vào giỏ.'"></p>
+    </section>
+  </div>
+
+  <div class="detail-info-grid">
+    <section class="detail-facts">
+      <h2>Thông số sản phẩm</h2>
+      <dl class="product-attributes">
+        <dt>Thương hiệu</dt><dd th:text="${product.attributes['brand'] ?: 'Chưa có thông tin'}"></dd>
+        <dt>Màu sắc</dt><dd th:text="${product.attributes['color_raw'] ?: (product.attributes['color'] ?: 'Chưa có thông tin')}"></dd>
+        <dt>Chất liệu</dt><dd th:text="${product.attributes['material'] ?: 'Chưa có thông tin'}"></dd>
+        <dt>Kích thước</dt><dd th:text="${product.attributes['product_dimensions_raw'] ?: 'Chưa có thông tin'}"></dd>
+        <dt>Kích cỡ</dt><dd th:text="${product.attributes['size_raw'] ?: 'Chưa có thông tin'}"></dd>
+        <dt>Phong cách</dt><dd th:text="${product.attributes['style'] ?: 'Chưa có thông tin'}"></dd>
+      </dl>
+      <div class="mongo-specs" th:if="${productSpecs != null and (!#lists.isEmpty(productSpecs.highlights) or !#maps.isEmpty(productSpecs.specs))}">
+        <h3>Thông số mở rộng <span class="nosql-badge">MongoDB Document</span></h3>
+        <div class="facet-pills" th:if="${!#lists.isEmpty(productSpecs.tags)}"><span class="facet-pill" th:each="tag : ${productSpecs.tags}" th:text="${tag}"></span></div>
+        <ul th:if="${!#lists.isEmpty(productSpecs.highlights)}"><li th:each="hl : ${productSpecs.highlights}" th:text="${hl}"></li></ul>
+        <dl class="product-attributes" th:if="${!#maps.isEmpty(productSpecs.specs)}"><th:block th:each="entry : ${productSpecs.specs}"><dt th:text="${entry.key}"></dt><dd th:text="${entry.value}"></dd></th:block></dl>
+      </div>
+    </section>
+
+    <section class="detail-description">
+      <div class="section-heading">
+        <h2>Mô tả chi tiết</h2>
+      </div>
+      <div id="detail-desc-body" class="desc-body is-collapsed">
+        <p class="source-description" th:text="${product.description ?: 'Chưa có mô tả chi tiết cho sản phẩm này.'}"></p>
+      </div>
+      <button type="button" id="detail-desc-toggle" class="button-secondary desc-toggle-btn" aria-expanded="false" hidden>
+        <span class="desc-toggle-label">Xem thêm mô tả chi tiết</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </section>
+  </div>
+</article>
+
+<section id="nosql-reviews-section" class="nosql-panel" th:if="${!ui.admin}"
+         th:attr="data-product-id=${product.product_id},data-authenticated=${ui.authenticated},data-is-admin=${ui.admin}">
+  <div class="section-heading"><h2>Đánh giá &amp; Bình luận sản phẩm</h2><span class="nosql-badge">MongoDB</span></div>
+  <div id="reviews-summary" class="reviews-summary">Đang tải tổng hợp đánh giá…</div>
+  <div class="review-toolbar">
+    <label>Lọc sao
+      <select id="review-filter-rating">
+        <option value="">Tất cả sao</option>
+        <option value="5">5 sao</option><option value="4">4 sao</option><option value="3">3 sao</option><option value="2">2 sao</option><option value="1">1 sao</option>
+      </select>
+    </label>
+    <label>Sắp xếp
+      <select id="review-sort">
+        <option value="newest">Mới nhất</option>
+        <option value="helpful">Hữu ích nhất</option>
+        <option value="rating_desc">Sao cao → thấp</option>
+        <option value="rating_asc">Sao thấp → cao</option>
+      </select>
+    </label>
+    <label class="checkbox-inline"><input type="checkbox" id="review-verified-only"> Chỉ đánh giá đã mua hàng</label>
+  </div>
+  <div id="reviews-list" class="reviews-list"></div>
+
+  <div class="review-form-box" th:if="${ui.authenticated}">
+    <h3>Viết đánh giá của bạn</h3>
+    <form id="review-create-form" class="nosql-form">
+      <label>Số sao (1–5)
+        <select name="rating" required>
+          <option value="5">5 sao — Rất hài lòng</option><option value="4">4 sao — Hài lòng</option>
+          <option value="3">3 sao — Bình thường</option><option value="2">2 sao — Không hài lòng</option><option value="1">1 sao — Rất tệ</option>
+        </select>
+      </label>
+      <label>Tiêu đề<input type="text" name="title" maxlength="150" required placeholder="Tóm tắt cảm nhận của bạn"></label>
+      <label>Nội dung bình luận<textarea name="comment" rows="3" maxlength="2000" required placeholder="Chia sẻ chi tiết trải nghiệm sản phẩm"></textarea></label>
+      <div class="nosql-form-row">
+        <label>Ưu điểm (ngăn cách bằng dấu phẩy)<input type="text" name="pros" placeholder="VD: Bền đẹp, Dễ vệ sinh"></label>
+        <label>Nhược điểm (tuỳ chọn)<input type="text" name="cons" placeholder="VD: Giao hơi chậm"></label>
+      </div>
+      <div class="review-upload-group">
+        <label for="review-image-files">Chọn ảnh đính kèm từ máy (JPEG/PNG, tối đa 4 ảnh)</label>
+        <div class="upload-drop-bar">
+          <input id="review-image-files" type="file" name="imageFiles" accept="image/jpeg,image/png" multiple>
+        </div>
+        <div id="review-upload-previews" class="review-upload-previews" hidden></div>
+      </div>
+      <label>Hoặc dán URL ảnh HTTPS (tuỳ chọn)<input type="url" name="imageUrl" placeholder="https://..."></label>
+      <button type="submit">Gửi đánh giá</button>
+      <p id="review-form-status" class="ops-status" role="status"></p>
+    </form>
+  </div>
+  <p class="notice" th:unless="${ui.authenticated}">Vui lòng <a th:href="@{/auth/login}">đăng nhập</a> để gửi đánh giá hoặc bình luận sản phẩm.</p>
+</section>
+
+<section class="nosql-panel" th:if="${recentViewed != null and !#lists.isEmpty(recentViewed)}">
+  <div class="section-heading"><h2>Sản phẩm bạn vừa xem</h2><span class="nosql-badge">Redis List · TTL 7 ngày</span></div>
+  <div class="product-grid"><th:block th:each="item : ${recentViewed}"><article th:replace="~{fragments/catalog :: card(${item})}"></article></th:block></div>
+</section>
+
+<a class="button button-secondary" th:href="@{/products}" data-catalog-return>← Quay lại danh sách</a></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>
